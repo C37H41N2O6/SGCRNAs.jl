@@ -374,10 +374,10 @@ module SGCRNAs
           - :N -> Only draw edges with negative values
           - :P -> Only draw edges with positive values
         - edge_threshold: Threshold value of edges to be drawn; Default: 0.0
-        - edge_scaler: multiple for edge thickness adjustment; Default: 5
+        - edge_scaler: multiple for edge thickness adjustment; Default: 0.1
         - x_size, y_size: Size of the drawing area; Default: 50, 50
         """
-        function DrawNetwork(fn::String, nw::SimpleGraph, pos::Matrix, cnctdf::DataFrame, clust::Vector{Int64}, k::Int64; node_scores::Vector{}=[], node_labels::Vector{}=[], node_color::Vector=[], node_scaler::Int64=100, edge_mode::Symbol=:ALL, edge_threshold::Float64=0.0, edge_scaler::Int64=5, x_size::Int64=50, y_size::Int64=50)
+        function DrawNetwork(fn::String, nw::SimpleGraph, pos::Matrix, cnctdf::DataFrame, clust::Vector{Int64}, k::Int64; node_scores::Vector{}=[], node_labels::Vector{}=[], node_color::Vector=[], node_scaler::Int64=100, edge_mode::Symbol=:ALL, edge_threshold::Float64=0.0, edge_scaler::Float64=0.1, x_size::Int64=50, y_size::Int64=50)
             gene_num = nv(nw)
         
             # node設計
@@ -410,12 +410,12 @@ module SGCRNAs
             else
                 edge_colors[Q] .= RGBA(0.0, 0.0, 0.0, 0.0)
             end
-            edge_sizes = edge_scaler .* abs.(cnctdf.cor)
+            edge_sizes = abs.(cnctdf.cor)
 
             fig = gplot(
                         nw, pos[:, 1] .+ minimum(pos[:, 1]), pos[:, 2] .+ minimum(pos[:, 2]),
                         nodesize=node_sizes, nodefillc=node_color, nodelabel=node_labels,
-                        edgestrokec=edge_colors, edgelinewidth=edge_sizes
+                        edgestrokec=edge_colors, edgelinewidth=edge_sizes, EDGELINEWIDTH=edge_scaler
                     )
             Compose.draw(PNG(fn, x_size*cm, y_size*cm), fig)
 
